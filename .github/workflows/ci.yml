@@ -1,0 +1,44 @@
+
+name: Node.js CI Pipeline
+
+on:
+  push:
+    branches:
+      - main
+
+jobs:
+  build:
+    name: Build and Validate Node.js Application
+    runs-on: ubuntu-latest
+
+    defaults:
+      run:
+        working-directory: nodejs-express-api
+
+    steps:
+      - name: Checkout Repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js 24
+        uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: nodejs-express-api/package-lock.json
+
+      - name: Verify Node.js Version
+        run: |
+          node --version
+          node -e "if (process.versions.node.split('.')[0] !== '24') process.exit(1)"
+
+      - name: Install Dependencies
+        run: npm ci
+
+      - name: Check Application Syntax
+        run: node --check index.js
+
+      - name: Verify Application Files
+        run: |
+          test -f index.js
+          test -f package.json
+          echo "Application files verified successfully"
